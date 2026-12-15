@@ -52,6 +52,13 @@ class MellanoxFirmware(Plugin, IndependentPlugin):
             ),
         ),
         PluginOpt(
+            "cable",
+            default=False,
+            desc=(
+                "Collect cable-related information"
+            ),
+        ),
+        PluginOpt(
             "pci",
             default="",
             val_type=str,

@@ -26,6 +26,9 @@ class CollectorManager(object):
                 FirmwareCollector().run(self.plugin, ctx)
 
     def collect_cable_info(self):
+        if not self.plugin.get_option("cable", default=False):
+            return
+
         for ctx in self.device_contexts:
             CableCollector().run(self.plugin, ctx)
 
