@@ -45,6 +45,12 @@ class Infiniband(Plugin, IndependentPlugin):
         ]
         ib_sysdir = "/sys/class/infiniband/"
 
+        # PCI BAR and ROM files are mmap-only device memory: reading them
+        # fails with EIO and their large reported sizes exhaust the size limit
+        self.add_forbidden_path([
+            f"{ib_sysdir}*/device/resource[0-9]*",
+            f"{ib_sysdir}*/device/rom",
+        ])
         self.add_copy_spec(f"{ib_sysdir}*/device/")
 
         ib_devs = self.listdir(ib_sysdir) if self.path_isdir(ib_sysdir) else []
