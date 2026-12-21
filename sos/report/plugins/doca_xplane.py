@@ -3,9 +3,6 @@ import json
 from sos.report.plugins import IndependentPlugin, Plugin
 from sos.utilities import is_executable
 
-SERVICE_NAME = "doca-xplane"
-CORE_SERVICE_NAME = "doca-xplane-core"
-TRANSPORT_SERVICE_NAME = "doca-xplane-transport"
 CLIENT_COMMAND = "doca-xplane-client"
 
 
@@ -15,9 +12,10 @@ class DocaXPlane(Plugin, IndependentPlugin):
     short_desc = "DOCA XPlane service"
     plugin_name = "doca_xplane"
     profiles = ("doca",)
-    packages = (SERVICE_NAME, CLIENT_COMMAND)
-    services = (SERVICE_NAME, CORE_SERVICE_NAME, TRANSPORT_SERVICE_NAME)
-    containers = (SERVICE_NAME,)
+    packages = ("doca-xplane", "doca-xplane-client")
+    services = ("doca-xplane",)
+    # The Helm chart names the container "xplane-core".
+    containers = ("doca-xplane", "xplane-core")
     commands = (CLIENT_COMMAND,)
 
     def setup(self):
