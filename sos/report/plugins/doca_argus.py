@@ -29,7 +29,7 @@ class DocaArgus(Plugin, IndependentPlugin):
         self.add_copy_spec([f"{prefix}_*_dev.log", f"{prefix}_wrapper.log"])
 
         # Honor exclusions before SOS prefixes the path with a sysroot.
-        snapshot = f"{self.LOG_DIR}/config_snapshot.tar.xz"
+        snapshot = f"{self.LOG_DIR}/config_snapshot.tar"
         if not self._is_skipped_path(snapshot):
             self.add_copy_spec(snapshot)
 
