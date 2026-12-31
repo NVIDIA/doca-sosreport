@@ -7,6 +7,8 @@
 #
 # See the LICENSE file in the source distribution for further information.
 
+import glob
+
 from sos.policies.runtimes.crio import CrioContainerRuntime
 from sos.report.plugins import IndependentPlugin, Plugin
 
@@ -23,10 +25,31 @@ class DocaArgus(Plugin, IndependentPlugin):
     containers = (CONTAINER,)
     files = (LOG_DIR,)
 
+    def _get_container_runtime(self, runtime=None):
+        if runtime is not None:
+            return super()._get_container_runtime(runtime)
+
+        # Prefer the SOS default on a tie, without changing other plugins.
+        choice = getattr(self.commons["cmdlineopts"], "container_runtime",
+                         "auto").lower()
+        names = ("default", "docker", "crio") if choice == "auto" else [choice]
+        for name in names:
+            candidate = self.policy.runtimes.get(name)
+            if candidate and candidate.container_exists(self.CONTAINER):
+                return candidate
+        return None
+
     def setup(self):
         # The DPU retains the logs and startup snapshot when the pod is down.
         prefix = f"{self.LOG_DIR}/doca_argus"
-        self.add_copy_spec([f"{prefix}_*_dev.log", f"{prefix}_wrapper.log"])
+        self.add_copy_spec(f"{prefix}_wrapper.log")
+
+        # Give the server and each worker their own SOS log size budget.
+        limit = self.get_option("log_size")
+        for path in glob.iglob(self.path_join(f"{prefix}_*_dev.log")):
+            log = self.strip_sysroot(path)
+            if not self._is_skipped_path(log):
+                self.add_copy_spec(glob.escape(log), sizelimit=limit)
 
         # Honor exclusions before SOS prefixes the path with a sysroot.
         snapshot = f"{self.LOG_DIR}/config_snapshot.tar"
