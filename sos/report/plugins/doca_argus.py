@@ -25,6 +25,20 @@ class DocaArgus(Plugin, IndependentPlugin):
     containers = (CONTAINER,)
     files = (LOG_DIR,)
 
+    def _get_container_runtime(self, runtime=None):
+        if runtime is not None:
+            return super()._get_container_runtime(runtime)
+
+        # Prefer the SOS default on a tie, without changing other plugins.
+        choice = getattr(self.commons["cmdlineopts"], "container_runtime",
+                         "auto").lower()
+        names = ("default", "docker", "crio") if choice == "auto" else [choice]
+        for name in names:
+            candidate = self.policy.runtimes.get(name)
+            if candidate and candidate.container_exists(self.CONTAINER):
+                return candidate
+        return None
+
     def setup(self):
         # The DPU retains the logs and startup snapshot when the pod is down.
         prefix = f"{self.LOG_DIR}/doca_argus"
